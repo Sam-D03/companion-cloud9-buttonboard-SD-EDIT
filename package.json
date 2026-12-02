@@ -1,6 +1,6 @@
 {
   "name": "companion-cloud9-buttonboard",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Bitfocus Companion surface module for the Cloud9 / Symphony 24-button board (model 0301)",
   "type": "module",
   "main": "main.js",
@@ -8,12 +8,12 @@
   "author": "Rose O <bb21b@oldershaw.org>",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/RoseOO/companion-cloud9-buttonboard.git"
+    "url": "git+https://github.com/Sam-D03/companion-cloud9-buttonboard-SD-EDIT.git"
   },
   "bugs": {
-    "url": "https://github.com/RoseOO/companion-cloud9-buttonboard/issues"
+    "url": "https://github.com/Sam-D03/companion-cloud9-buttonboard-SD-EDIT/issues"
   },
-  "homepage": "https://github.com/RoseOO/companion-cloud9-buttonboard#readme",
+  "homepage": "https://github.com/Sam-D03/companion-cloud9-buttonboard-SD-EDIT#readme",
   "scripts": {
     "validate": "node validate.js",
     "test": "node test_standalone.js",

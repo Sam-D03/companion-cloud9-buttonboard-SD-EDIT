@@ -1,23 +1,20 @@
-# Cloud9 Button Board
+# Cloud9 Button Board (SD Edit)
 
 Companion surface integration for the Cloud9 / Symphony 24-button board
 (model 0301, USB `2C82:012D`).
 
-- 24 LCD keys appear as a 12×2 Companion grid.
-- The 8 side keys are configured in the surface settings (page hotkeys,
-  page up/down, home, or Companion button targets); they are not part of the
-  page layout.
-- Buttons show Companion's text and background colour on the 4-line LCD.
-- Text alignment, Unicode punctuation normalisation and an optional
-  page/row/column placeholder are available in the surface settings.
-- The surface lock / PIN screen uses the left bank: 1-5 on top, 6-0 below,
-  with the entry display and a `LOCKED` label.
-- The four green LEDs are driven by Companion expressions on the surface
-  variables `led0`-`led3`.
-- The board's corner page display follows the Companion page.
-- Brightness controls the LCD backlight.
+Assign all 32 keys on Companion's **Buttons** tab. The grid needs at least
+14 columns and 4 rows. With a zero surface offset:
 
-If the board is not detected, check that the surface integration is enabled
-and press **Rescan USB** on the Surfaces page.
+- Left keys occupy rows 0–3 in column 0.
+- LCD keys occupy rows 0–1 in columns 1–12.
+- Right keys occupy rows 0–3 in column 13.
 
-Project: <https://github.com/RoseOO/companion-cloud9-buttonboard>
+Use Companion's normal page buttons for navigation. The LCD keys show button
+text and background colour, the corner display follows the Companion page,
+and the brightness setting controls the backlight.
+
+If the board is missing, enable the surface integration and select
+**Rescan USB** on the Surfaces page.
+
+[Project and installation instructions](https://github.com/Sam-D03/companion-cloud9-buttonboard-SD-EDIT)

@@ -1,14 +1,13 @@
-# Cloud9 Button Board — Bitfocus Companion surface module
+# Cloud9 Button Board (SD Edit)
 
 Companion **5.1+** surface integration for the Cloud9 / Symphony 24-button
 board (USB `2C82:012D`, model 0301).
 
-Repository: <https://github.com/RoseOO/companion-cloud9-buttonboard>
-Releases: <https://github.com/RoseOO/companion-cloud9-buttonboard/releases>
+Forked from [RoseOO/companion-cloud9-buttonboard](https://github.com/RoseOO/companion-cloud9-buttonboard).
 
-The 24 LCD keys are presented as a **12 × 2** Companion grid. The 8 side keys
-are not part of the page layout; they are configured as page hotkeys or
-Companion targets in the surface settings.
+All 32 physical keys are assignable in Companion’s Buttons tab. The 24 LCD
+keys show Companion button text and colour. The eight side keys support the
+same native press, hold and release actions.
 
 Companion pushes the button **text** and **background colour**; the module
 wraps the text to the board's 4 lines × 8 characters and sends the button
@@ -34,7 +33,7 @@ number, and brightness maps to the LCD backlight.
 ## Quick test without Companion
 
 ```powershell
-cd companion-cloud9-buttonboard
+cd companion-cloud9-buttonboard-SD-EDIT
 npm install
 node validate.js
 node test_standalone.js
@@ -50,7 +49,7 @@ Companion control id for each key you press for 20 seconds.
 1. In `%APPDATA%\companion\config.json` set:
    ```json
    "enable_developer": true,
-   "dev_modules_path": "C:\\Users\\Rose\\src\\cloud9\\companion-dev"
+   "dev_modules_path": "C:\\path\\to\\companion-dev"
    ```
 2. Create `companion-dev` and put (or junction/symlink) this folder inside it:
    ```
@@ -76,12 +75,11 @@ then restart Companion and add the surface integration. Companion's surface
 folder README warns it is for installed modules; this is fine for a local
 prototype, but use the module build/packaging tooling for distribution.
 
-### Option C — release package (offline install)
+### Option C — import a built package
 
-Download `cloud9-buttonboard-<version>.tgz` from the
-[Releases page](https://github.com/RoseOO/companion-cloud9-buttonboard/releases).
-In Companion open the **Modules** page, click **Import module package**, and
-select the `.tgz`. Then add **Cloud9 Button Board** on the Surfaces page.
+Build the `cloud9-buttonboard-<version>.tgz` below. In Companion, open
+**Modules → Import module package** and select the file. Then enable
+**Cloud9 Button Board** on the Surfaces page.
 
 The package is a tar.gz archive built with Companion's official surface
 packager and includes the `node-hid` prebuilt binaries for Windows, macOS and
@@ -109,57 +107,39 @@ npm run validate
 
 ## Mapping
 
-The surface layout is **12 × 2**: rows 0–1, columns 0–11, which matches the
-physical two 6×2 blocks side by side. The main keys are numbered
-`1/0/0` … `1/1/11`.
+Open **Buttons** in Companion and assign controls on the page you want the
+surface to use. With the surface offset at zero, `n` is its current page
+number and the row and column are zero-based.
 
-```
-row 0, columns 0-5   = left block, top row
-row 0, columns 6-11  = right block, top row
-row 1, columns 0-5   = left block, bottom row
-row 1, columns 6-11  = right block, bottom row
-```
+| Physical row | Left key | LCD keys, left to right | Right key |
+|--------------|----------|-------------------------|-----------|
+| 1 | `n/0/0` | `n/0/1` to `n/0/12` | `n/0/13` |
+| 2 | `n/1/0` | `n/1/1` to `n/1/12` | `n/1/13` |
+| 3 | `n/2/0` | | `n/2/13` |
+| 4 | `n/3/0` | | `n/3/13` |
 
-The input-report bit order has the two middle physical rows crossed relative to
-this render/label order. `controlIdForBit()` swaps the input rows; the output
-mapping (`boxForControlId()`) stays direct.
+The grid needs at least **14 columns × 4 rows**. Use Companion’s **Resize grid
+to fit** prompt or change the grid size under **Settings → Button Grid**.
 
-Companion needs its page grid at 12×2 for this surface. The
-**prompt to expand the grid when attaching a new surface** only *grows* the
-current bounds: from the default 8×4 grid its “Resize grid to fit” action
-produces **12×4**, not 12×2. Set the grid to 12×2 once manually. If the grid is
-already 12×2 the surface fits and no prompt appears; the prompt will not shrink
-rows back to 2.
+Assign Companion’s native page buttons in the same grid if you want side
+keys for page navigation. The module has no custom surface settings.
+Brightness and other standard Companion surface controls are available.
 
-The 8 side keys are **not** in the layout. They are handled by the module and
-configured in the surface settings:
+### Moving existing bindings from 0.2.x
 
-- left column: page hotkeys, or a target Companion button
-- right top toggle: page hotkey, or a target Companion button
-- right second/third: page up/down (or target overrides)
-- right bottom menu: home page (or target override)
-
-Targets use the form `page/row/column` (e.g. `1/0/3`) with **0-based
-row/column**. A side key holds the target while pressed and releases it on
-release, matching a physical button:
-`POST /api/location/<page>/<row>/<column>/down` on press and
-`POST /api/location/<page>/<row>/<column>/up` on release. Enable the HTTP API in
-Companion; a token is optional. If the target button is empty, Companion
-returns 204 and nothing happens.
+On each existing page, move the two rows of LCD bindings one column to the
+right, starting at the rightmost key. For example, move `n/0/11` to
+`n/0/12` before moving `n/0/10` to `n/0/11`. Recreate any former
+side-key assignments in columns 0 and 13.
 
 ## Rendering notes
 
-- `stylePresets.default = { text: true, colors: 'hex' }`
 - Text is wrapped to 4 lines × 8 characters; longer text is truncated.
 - Unicode punctuation is normalised to displayable characters: em/en dash →
   `-`, curly quotes → `'`/`"`, ellipsis → `...`, bullet → `*`, arrows → `->`
   etc. Unsupported glyphs become `?`.
-- Text alignment is configurable with the **Text alignment** setting
-  (left/centre/right) and per-button overrides such as
-  `0/4:center,1/5:right`.
-- **Unassigned buttons** show Companion's `page/row/column` (e.g. `1/0/0`)
-  in grey on black. Disable **Show page/row/column on unused buttons** to leave
-  them blank instead; the change applies immediately.
+- The LCD text is left-aligned. Unassigned LCD keys show their
+  `page/row/column` in grey on black.
 - **Pressed buttons** get a yellow border locally while held.
 - **Companion error state**: Companion's surface API does not expose the
   connection/button error flag, but it draws a red error triangle into the
@@ -170,44 +150,6 @@ returns 204 and nothing happens.
 - `setBrightness(percent)` → `0x53` LCD packet, brightness `0..255`.
 - `blank()` clears all 24 keys but **keeps the backlight on** (Companion calls
   it after `setBrightness`, so turning the light off here would blank the keys).
-- Side-key settings:
-  - **left column** (top→bottom) = four page hotkeys
-    (`Left 1 -> page` … `Left 4 -> page`; `0` disables a key), each with an
-    optional `Left N target` override
-  - **right top toggle** = optional page (`Right top toggle -> page`, `0` = none)
-    and/or `Right top toggle target`
-  - **right second/third** = page up/down, with optional `Page Up target` /
-    `Page Down target` overrides
-  - **right bottom menu** = `Home page`, with an optional `Home target` override
-  These require the surface setting **“Right-side page keys change page”** to
-  be enabled; the surface config stores it as `canChangePage`.
-- Target buttons are held and released via Companion's local HTTP API:
-  `POST /api/location/<page>/<row>/<column>/down` and `/up` (0-based
-  row/column). The HTTP API must be enabled; a token is optional. If the target
-  is empty, Companion returns 204 and no action runs.
-- Page hotkeys work by stepping with Companion's `changePage` API; set them to
-  pages that actually exist. They are best-effort for non-contiguous pages.
-- The status LED (index 3) is on by default; see **LEDs** below.
-
-## LEDs
-
-The board has four green LEDs. They are exposed as surface **output variables**
-(`led0`–`led3`), so Companion expressions can drive them individually from the
-surface settings:
-
-| variable | LED |
-|----------|-----|
-| `led0` | left handset |
-| `led1` | right handset |
-| `led2` | speaker |
-| `led3` | status |
-
-Set an expression to `1`, `true` or `on` to light that LED; `0`, `false`,
-`off`, an empty expression or `$NA` turns it off. Values are updated live.
-
-`led3` is on by default as a status light until its expression produces a
-value. The LEDs are on/off only — the firmware accepts an intensity value but
-does not visibly dim them.
 
 ## Surface lock / PIN code
 
@@ -216,22 +158,18 @@ The surface registers a Companion **single-page pincode map**, so Companion's
 When locked, Companion blanks the board and draws its own keypad on the **left
 bank** only:
 
-- **1–5** on the top row, columns 0–4 (`0/0` … `0/4`)
-- **6–0** on the bottom row, columns 0–4 (`1/0` … `1/4`)
-- the PIN entry / `Lockout` display at the bottom-right of the bank (`1/5`)
-- `LOCKED` on the top-right key of the bank (`0/5`)
+- **1–5** on the top row, columns 1–5 (`0/1` … `0/5`)
+- **6–0** on the bottom row, columns 1–5 (`1/1` … `1/5`)
+- the PIN entry / `Lockout` display at the bottom-right of the bank (`1/6`)
+- `LOCKED` on the top-right key of the bank (`0/6`)
 
-Digit keys use a dark background (default `#141a20`) rather than Companion's
-white lock-screen colour. Change it with the **Lock / PIN screen background**
-surface setting.
+Digit keys use a dark background (`#141a20`).
 
 Press the matching keys to enter the PIN; Companion submits it automatically
 once the expected number of digits is entered. The module does not need to know
 the PIN.
 
-While locked, side-key targets and page changes are disabled so they cannot
-bypass the lock. The display is text-only, so the entry display shows
-`*` characters rather than Companion's "Lockout" graphic.
+The PIN entry display shows `*` characters.
 
 ## Packaging for distribution
 
@@ -242,18 +180,8 @@ Use Companion's module build/packaging workflow (or ship the folder with
 
 ## Known limitations
 
-- **Textless / icon-only buttons are not distinguishable.** Companion's
-  surface API does not expose a button's text when the button only has an
-  icon, nor an “assigned” flag. A textless, colourless control — including
-  Companion's page up/down/number buttons — is identical to an empty button,
-  so the board keeps showing the `page/row/column` placeholder (unless
-  **Show page/row/column on unused buttons** is disabled, in which case they
-  stay blank). Adding text or a non-black colour makes it appear immediately.
-- **No DB reads.** The module deliberately does not read Companion's local
-  database; button types and the startup page are not obtained that way.
-- **Grid prompt only grows.** Companion's “Resize grid to fit” expands the
-  current bounds; from the default 8×4 grid it produces 12×4, not 12×2. Set the
-  grid to 12×2 once manually.
+- A control with no text and a black background shows the address placeholder.
+  Add text or a colour when you want a visible label or state on the LCD.
 - **Text colour is not exposed by the public API.** The surface draw props
   contain only the background `color`, text, and rendered image; Companion's
   HTTP API has only style *setters* (no getter for button style). The board
@@ -264,8 +192,3 @@ Use Companion's module build/packaging workflow (or ship the folder with
   red error icon in the 32×32 bitmap. If no icon is rendered, no red border.
 - **Text-only display.** No arbitrary images. An ASCII approximation of icons
   was tried and removed because it was unreadable and affected empty buttons.
-- The 8 side keys have no LCDs and are configured in the surface settings;
-  they are not part of the 12×2 page layout.
-- Page targets only press controls that exist on the current page grid; an
-  empty target returns 204 and does nothing.
-- The 4 board LEDs are driven by Companion expressions on `led0`–`led3`.

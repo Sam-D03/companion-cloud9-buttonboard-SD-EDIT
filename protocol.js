@@ -152,16 +152,18 @@ export function hexTo565(hex) {
 }
 
 // ---------------------------------------------------------------- layout
-/**
- * Companion 8x4 layout: columns 1..6 are the 24 LCD keys, columns 0 and 7 are
- * the 4+4 side keys. Text-only style preset + background colour.
- */
+const LCD_COLUMNS = 12
+const RIGHT_COLUMN = LCD_COLUMNS + 1
+
 export function buildLayout() {
-  // The main 24 keys are physically two 6x2 blocks side by side: 12x2.
   const controls = {}
+  for (let row = 0; row < 4; row++) {
+    controls[`${row}/0`] = { row, column: 0, stylePreset: 'inputOnly' }
+    controls[`${row}/${RIGHT_COLUMN}`] = { row, column: RIGHT_COLUMN, stylePreset: 'inputOnly' }
+  }
   for (let row = 0; row < 2; row++) {
-    for (let col = 0; col < 12; col++) {
-      controls[`${row}/${col}`] = { row, column: col, stylePreset: 'default' }
+    for (let column = 1; column <= LCD_COLUMNS; column++) {
+      controls[`${row}/${column}`] = { row, column }
     }
   }
   return {
@@ -169,6 +171,7 @@ export function buildLayout() {
       // The bitmap is not displayed; it is used to detect Companion's red
       // error icon so the board can mirror it as a red border.
       default: { text: true, colors: 'hex', bitmap: { w: 32, h: 32, format: 'rgb' } },
+      inputOnly: {},
     },
     controls,
   }
@@ -200,25 +203,21 @@ export function bitToView(bit) {
   return BOX_TO_VIEW[bitToBox(bit)]
 }
 
-// Companion control id: "row/column", columns 0..7, rows 0..3.
-// Center keys use columns 1..6; the 4+4 side keys use 0 and 7.
-// The physical centre is two 6x2 blocks side by side, i.e. a 12x2 grid:
-//   Companion row 0, columns 0-5  = left block, top row
-//   Companion row 0, columns 6-11 = right block, top row
-//   Companion row 1, columns 0-5  = left block, bottom row
-//   Companion row 1, columns 6-11 = right block, bottom row
-// The board's view order is left-top, right-top, left-bottom, right-bottom.
+// Side bits run top to bottom. The LCD keys occupy rows 0–1, columns 1–12.
 export function controlIdForBit(bit) {
-  if (bit < 4 || bit > 27) return null // side keys are handled by the module
+  if (!Number.isInteger(bit) || bit < 0 || bit > 31) return null
+  if (bit < 4) return `${bit}/${RIGHT_COLUMN}`
+  if (bit >= 28) return `${bit - 28}/0`
+
   const view = bitToView(bit)
   let viewRow = Math.floor((view - 1) / 6)
   const viewCol = (view - 1) % 6
   // The input bit order has the two middle physical rows crossed relative to
-  // the render/label order. Mirror the 8x4 fix here.
+  // the render/label order.
   if (viewRow === 1) viewRow = 2
   else if (viewRow === 2) viewRow = 1
   const row = viewRow >= 2 ? 1 : 0
-  const col = (viewRow % 2 === 0 ? 0 : 6) + viewCol
+  const col = (viewRow % 2 === 0 ? 1 : 7) + viewCol
   return `${row}/${col}`
 }
 
@@ -227,9 +226,9 @@ export function boxForControlId(controlId) {
   const row = Number(rowS)
   const col = Number(colS)
   if (!Number.isInteger(row) || !Number.isInteger(col)) return null
-  if (row < 0 || row > 1 || col < 0 || col > 11) return null
-  const block = col < 6 ? 0 : 1
-  const viewCol = col % 6
+  if (row < 0 || row > 1 || col < 1 || col > LCD_COLUMNS) return null
+  const block = col <= 6 ? 0 : 1
+  const viewCol = (col - 1) % 6
   const viewRow = row * 2 + block
   return toButtonBoxIndex(viewRow * 6 + viewCol + 1)
 }
