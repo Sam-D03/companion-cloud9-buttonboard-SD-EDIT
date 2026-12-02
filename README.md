@@ -1,5 +1,7 @@
 # Cloud9 Button Board SD Edit
 
+![Cloud9 Button Board with its USB cable](docs/cloud9-button-board.png)
+
 A [fork of RoseOO’s Cloud9 Button Board module](https://github.com/RoseOO/companion-cloud9-buttonboard) for the Cloud9 / Symphony model 0301.
 
 ## What SD Edit changes
