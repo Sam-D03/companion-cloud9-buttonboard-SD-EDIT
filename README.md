@@ -9,7 +9,7 @@ A [fork of RoseOO’s Cloud9 Button Board module](https://github.com/RoseOO/comp
 
 ## Default button mapping
 
-Use a grid at least **14 columns × 4 rows**. The screenshot shows the default layout on page 5 with zero surface offset.
+Use a grid at least **14 columns × 4 rows**. The screenshot shows page 1 with zero surface offset and example side-key labels.
 
 ![Default Cloud9 button mapping in Companion. The LCD keys occupy the first two rows, with four side keys in each outer column.](docs/default-button-mapping.png)
 
